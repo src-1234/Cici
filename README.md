@@ -1,9 +1,9 @@
 # Cici（Dola 风格 AI 聊天 App）
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-blue)](https://github.com/src-1234/Cici/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.0.1-blue)](https://github.com/src-1234/Cici/releases/tag/v1.0.1)
 
-**下载安装**：[Cici-v1.0.0.apk](https://github.com/src-1234/Cici/releases/download/v1.0.0/Cici-v1.0.0.apk)（2.4 MB，已签名，minSdk 21）
-MD5：`ea36f24fb8c0b5ce945fa9d4f04498d5`
+**下载安装**：[Cici-v1.0.1.apk](https://github.com/src-1234/Cici/releases/download/v1.0.1/Cici-v1.0.1.apk)（2.4 MB，已签名，minSdk 21）
+MD5：`6eac7536bedf4aa01c7de45d28a08b12`
 
 一个自用的 Android 小应用：**登录拦截页 → 聊天页 → AI 问答**，界面按参考图复刻（图1 登录卡、图2 聊天页、图4 二维码、图5 头像）。
 
