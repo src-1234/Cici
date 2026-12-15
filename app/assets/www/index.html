@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Cici</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== 登录拦截页 ===================== -->
+  <section class="view active" id="view-login">
+    <div class="login-card">
+      <button class="close-x" id="loginClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+      </button>
+      <img class="card-avatar" src="img/avatar.png" alt="Dola">
+      <h1 class="login-title">Welcome back</h1>
+      <p class="login-sub">Log in to Dola to continue</p>
+
+      <input class="text-input" id="account" type="text" inputmode="email" autocomplete="off"
+             spellcheck="false" placeholder="Email or phone number">
+
+      <button class="btn-primary" id="btnContinue">Continue</button>
+
+      <div class="or-line"><i></i><span>Or continue with</span><i></i></div>
+
+      <div class="oauth-row">
+        <button class="oauth-btn" id="btnGoogle">
+          <svg viewBox="0 0 48 48" class="ic-g">
+            <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2 5-4.3 6.6v5.5h6.9c4-3.7 6.3-9.1 6.3-15.6"/>
+            <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-6.9-5.5c-1.9 1.3-4.3 2.1-7.6 2.1-5.9 0-10.9-4-12.7-9.4H4.2v5.7C8.6 41.1 15.6 46 24 46"/>
+            <path fill="#FBBC05" d="M11.3 28.2c-.5-1.4-.7-2.9-.7-4.4s.3-3 .7-4.4v-5.7H4.2C2.7 17.9 2 20.9 2 24s.7 6.1 2.2 8.5l7.1-5.4z"/>
+            <path fill="#EA4335" d="M24 10.1c3.3 0 6.2 1.1 8.5 3.3l6.1-6.1C34.9 4 29.9 2 24 2 15.6 2 8.6 6.9 4.2 14.7l7.1 5.7C13.1 15 18.1 10.1 24 10.1"/>
+          </svg>
+          <span>Google</span>
+        </button>
+        <button class="oauth-btn" id="btnApple">
+          <svg viewBox="0 0 24 24" class="ic-a"><path fill="#111" d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-.7 0-1.7.3-2.2.3-.5 0-1.3-.3-2-.3-1.9 0-3.8 1.4-4.8 3.4-1 1.7-.3 4.1 1 5.5.6.6 1.2.9 1.9.9.6 0 1.2-.2 1.8-.5 1.2-.6 2.3-1.6 3.2-2.7-.4-.5-.9-1-1.4-1.5zm-2.6-5.9c.5-.6.8-1.5.7-2.4-.8.1-1.7.5-2.2 1.1-.5.6-.9 1.4-.7 2.3.8 0 1.6-.4 2.2-1z"/></svg>
+          <span>Apple</span>
+        </button>
+        <button class="oauth-btn" id="btnQr">
+          <svg viewBox="0 0 24 24" class="ic-q"><g fill="none" stroke="#111" stroke-width="1.7">
+            <rect x="3" y="3" width="6.4" height="6.4" rx="1.6"/><rect x="14.6" y="3" width="6.4" height="6.4" rx="1.6"/>
+            <rect x="3" y="14.6" width="6.4" height="6.4" rx="1.6"/></g>
+            <g fill="#111"><rect x="5.6" y="5.6" width="1.9" height="1.9" rx=".5"/><rect x="17.2" y="5.6" width="1.9" height="1.9" rx=".5"/>
+            <rect x="5.6" y="17.2" width="1.9" height="1.9" rx=".5"/><rect x="14.6" y="14.6" width="2.1" height="2.1" rx=".5"/>
+            <rect x="19" y="14.6" width="2.1" height="2.1" rx=".5"/><rect x="14.6" y="19" width="2.1" height="2.1" rx=".5"/>
+            <rect x="19" y="19" width="2.1" height="2.1" rx=".5"/></g></svg>
+          <span>QR code</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 验证码页 ===================== -->
+  <section class="view" id="view-code">
+    <button class="back-btn" id="codeBack" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 4.5L7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="login-card">
+      <img class="card-avatar sm" src="img/avatar.png" alt="Dola">
+      <h1 class="login-title small">Check your messages</h1>
+      <p class="login-sub" id="codeHint">We sent a 6-digit code to your phone</p>
+      <input class="text-input code-input" id="code" type="text" inputmode="numeric" maxlength="6"
+             autocomplete="one-time-code" placeholder="Verification code">
+      <button class="btn-primary" id="btnVerify">Verify</button>
+      <button class="link-btn" id="btnResend">Resend code</button>
+    </div>
+  </section>
+
+  <!-- ===================== 扫码登录页 ===================== -->
+  <section class="view" id="view-qr">
+    <button class="back-btn" id="qrBack" aria-label="Back">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 4.5L7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="login-card qr-card">
+      <h1 class="login-title small">Scan to log in</h1>
+      <p class="login-sub">在已登录的 Dola App 中扫描下方二维码</p>
+      <div class="qr-frame"><img class="qr-img" id="qrImg" src="img/qr.png" alt="QR code"></div>
+      <button class="btn-primary" id="btnQrDone">我已完成扫码</button>
+      <p class="qr-tip">二维码有效期 5 分钟</p>
+    </div>
+  </section>
+
+  <!-- ===================== 聊天页 ===================== -->
+  <section class="view" id="view-chat">
+    <header class="chat-header">
+      <button class="hdr-back" id="chatBack" aria-label="Back">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path d="M15 4.5L7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <img class="hdr-avatar" src="img/avatar.png" alt="Dola">
+      <div class="hdr-text">
+        <div class="hdr-name">Dola</div>
+        <div class="hdr-sub" id="hdrSub">内容由 AI 生成</div>
+      </div>
+    </header>
+
+    <div class="login-banner" id="loginBanner">
+      <span>立即登录，解锁更多功能</span>
+      <span class="arrow">→</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="hero"><img src="img/avatar_hero.png" alt="Dola"></div>
+      <div class="row ai">
+        <div class="bubble">嘿，很高兴认识你！我是 Dola，你幽默、友好、乐于助人的朋友，你可以问我关于任何事情的答案、建议、意见或想法。现在我能帮你做什么？</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="inputbar">
+        <textarea id="input" rows="1" placeholder="发消息或按住说话..." enterkeyhint="send"></textarea>
+        <button class="icon-btn mic" id="btnMic" aria-label="Voice">
+          <svg viewBox="0 0 24 24" width="22" height="22"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></g></svg>
+        </button>
+        <button class="send-btn" id="btnSend" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3.6 11.2l15.8-7.4c.8-.4 1.6.5 1.2 1.3l-7.4 15.8c-.4.8-1.6.7-1.9-.2l-1.5-5.3-5.3-1.5c-.9-.3-1-1.5-.2-1.9z" fill="#fff"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 通用弹窗 ===================== -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal">
+      <div class="modal-title" id="modalTitle">提示</div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
