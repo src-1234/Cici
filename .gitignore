@@ -1,2 +1,5 @@
 build/
 shots/
+.pollkey
+app/src/com/cici/app/BuildKey.java
+*.idsig

@@ -35,6 +35,11 @@ public class MainActivity extends Activity {
     private static final String POLL_CHAT = "https://text.pollinations.ai/openai";
     private static final String POLL_MODEL = "openai";
 
+    /** 正式通道：Pollinations Gen（需要 API Key），稳定、支持多轮与任意中文标点 */
+    private static final String GEN_URL = "https://gen.pollinations.ai/v1/chat/completions";
+    private static final String GEN_MODEL = "openai";
+    private static final String GEN_FALLBACK = "deepseek/deepseek-v4.1-flash-1017";
+
     private WebView web;
     private boolean awaitingApple = false;
 
@@ -150,7 +155,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String version() { return "1.0.0"; }
+        public String version() { return "1.0.1"; }
 
         /** AI 问答：payload = {messages:[...], cfg:{endpoint,model,key}} */
         @JavascriptInterface
@@ -167,6 +172,10 @@ public class MainActivity extends Activity {
                             r = callOpenAI(cfg.optString("endpoint"),
                                     cfg.optString("model", ""),
                                     cfg.optString("key", ""), messages);
+                        } else if (hasBuiltinKey()) {
+                            // 默认走内置 Gen 通道（带 Key，稳定、多轮）
+                            r = callGen(trimHistory(messages));
+                            if (r == null) r = callPlain(buildPrompt(messages));
                         } else {
                             r = callPlain(buildPrompt(messages));
                             if (r == null) r = callOpenAI(POLL_CHAT, "", "", messages);
@@ -285,6 +294,99 @@ public class MainActivity extends Activity {
                 return null;
             }
             return new String[]{"1", raw, "0"};
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /* ======================= 内置 Gen 通道 ======================= */
+
+    private boolean hasBuiltinKey() {
+        String k = BuildKey.POLL_KEY;
+        return k != null && k.startsWith("sk_") && k.length() > 10;
+    }
+
+    /** 控制上下文长度：system + 最近 10 条，单条最多 2000 字 */
+    private JSONArray trimHistory(JSONArray messages) {
+        JSONArray out = new JSONArray();
+        if (messages == null) return out;
+        int from = Math.max(0, messages.length() - 10);
+        for (int i = from; i < messages.length(); i++) {
+            JSONObject m = messages.optJSONObject(i);
+            if (m == null) continue;
+            String role = m.optString("role", "user");
+            String content = m.optString("content", "");
+            if (content.length() > 2000) content = content.substring(0, 2000);
+            JSONObject o = new JSONObject();
+            try {
+                o.put("role", role);
+                o.put("content", content);
+                out.put(o);
+            } catch (Exception ignored) { }
+        }
+        if (out.length() == 0) {
+            JSONObject o = new JSONObject();
+            try { o.put("role", "user"); o.put("content", "你好"); out.put(o); } catch (Exception ignored) { }
+        }
+        return out;
+    }
+
+    private String[] callGen(JSONArray messages) {
+        String[] r = callGenOnce(messages, GEN_MODEL);
+        if (r != null && "0".equals(r[0]) && "0".equals(r[2])) {
+            try { Thread.sleep(700); } catch (InterruptedException ignored) { }
+            String[] r2 = callGenOnce(messages, GEN_FALLBACK);
+            if (r2 != null && "1".equals(r2[0])) return r2;
+        }
+        return r;
+    }
+
+    private String[] callGenOnce(JSONArray messages, String model) {
+        HttpURLConnection conn = null;
+        try {
+            JSONObject body = new JSONObject();
+            body.put("model", model);
+            body.put("messages", messages);
+            body.put("temperature", 0.7);
+            body.put("max_tokens", 1500);
+            body.put("stream", false);
+
+            conn = (HttpURLConnection) new URL(GEN_URL).openConnection();
+            conn.setRequestMethod("POST");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(80000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Authorization", "Bearer " + BuildKey.POLL_KEY);
+            conn.setRequestProperty("User-Agent", "CiciApp/1.1 (Android)");
+            OutputStream os = conn.getOutputStream();
+            os.write(body.toString().getBytes("UTF-8"));
+            os.flush();
+            os.close();
+
+            int code = conn.getResponseCode();
+            String raw = readAll(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
+
+            if (code == 402 || code == 429 || raw.contains("Free limit") || raw.contains("FREE_LIMIT")) {
+                return new String[]{"0", limitText(raw), String.valueOf(limitSeconds(raw, 20))};
+            }
+            if (code == 401 || code == 403) {
+                return new String[]{"0", "内置通道的密钥失效了，换个 Key 就能继续；也可以在设置里填自己的 API Key（长按「内容由 AI 生成」）。", "0"};
+            }
+            if (code < 200 || code >= 300) {
+                return new String[]{"0", "网络波动，重试一下…", "0"};
+            }
+            String content = "";
+            try {
+                JSONObject d = new JSONObject(raw);
+                content = d.getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content", "");
+            } catch (Exception ignored) { }
+            content = content == null ? "" : content.trim();
+            if (content.length() == 0) return new String[]{"0", "这次没生成出内容，再问我一次？", "0"};
+            return new String[]{"1", content, "0"};
         } catch (Exception e) {
             return null;
         } finally {

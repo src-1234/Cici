@@ -9,11 +9,18 @@ APP="$ROOT/app"
 OUT="$ROOT/build"
 KS="$ROOT/cici-release.keystore"
 KS_PASS="cici2026"
-VER="1.0.0"
+VER="1.0.1"
 
 rm -rf "$OUT"; mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/gen" "$ROOT/dist"
 cd "$APP"
 
+# 注入 Pollinations 密钥（$POLL_KEY 优先，其次 .pollkey 文件）；不写入仓库
+KEY="${POLL_KEY:-}"
+if [ -z "$KEY" ] && [ -f "$ROOT/.pollkey" ]; then KEY=$(tr -d '\r\n' < "$ROOT/.pollkey"); fi
+cat > "$APP/src/com/cici/app/BuildKey.java" <<EOF
+package com.cici.app;
+public final class BuildKey { public static final String POLL_KEY = "$KEY"; }
+EOF
 echo "[1/5] 编译资源"
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 
